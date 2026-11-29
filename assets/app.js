@@ -14,9 +14,6 @@
   };
 
   const elements = {
-    chapterCount: document.querySelector("#chapter-count"),
-    lineCount: document.querySelector("#line-count"),
-    updatedAt: document.querySelector("#updated-at"),
     parallelMode: document.querySelector("#parallel-mode"),
     englishMode: document.querySelector("#english-mode"),
     routeSelect: document.querySelector("#route-select"),
@@ -504,9 +501,6 @@
       const savedMode = localStorage.getItem("albatross-reader-mode");
       state.mode = params.get("mode") === "en" || (!params.has("mode") && savedMode === "english") ? "english" : "parallel";
 
-      elements.chapterCount.textContent = number.format(state.index.chapterCount);
-      elements.lineCount.textContent = number.format(state.index.lineCount);
-      elements.updatedAt.textContent = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(new Date(state.index.generatedAt));
       elements.search.value = state.query;
       elements.clearSearch.hidden = !state.query;
       const scopeRadio = document.querySelector(`input[name="search-scope"][value="${state.scope}"]`);
