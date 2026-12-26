@@ -21,7 +21,7 @@
     <script src="https://jehlp.net/site-theme/v2/theme.js?v=20260930-header-home"></script>
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/base.css?v=20261009-reading-folio">
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/reader.css?v=20261129-plain-readers">
-    <link rel="stylesheet" href="assets/styles.css?v=20260814.1">
+    <link rel="stylesheet" href="assets/tools.css?v=20261225-downloads">
   </head>
   <body data-site-tone="teal">
     <a class="skip-link" href="#downloads">Skip to downloads</a>
@@ -38,40 +38,43 @@
     </header>
 
     <main class="tools-shell">
-      <section class="tools-intro">
+      <header class="tools-intro" id="downloads">
         <h1>English patch</h1>
-      </section>
+        <div class="tool-actions">
+          <a class="primary-action" href="https://github.com/JWKNT/albatross-koukairoku/releases/download/albatross-english-patcher-v1.1.2/albatross-complete-patcher-v1.1.2.zip"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg> Download patch <span>8.2 MB</span></a>
+          <a href="https://github.com/JWKNT/albatross-koukairoku/releases/tag/albatross-english-patcher-v1.1.2">Release notes <span class="tool-version">v1.1.2</span></a>
+        </div>
+      </header>
 
-      <section class="tool-list" id="downloads" aria-label="Downloads">
+      <section class="tool-list" aria-label="Installation">
         <article class="tool-card">
-          <header class="tool-card-heading">
-            <div>
-              <p class="tool-version">v1.1.2 · 7.8 MB</p>
-              <h2>English patch</h2>
-            </div>
-          </header>
-          <p>This tool converts a verified Japanese installation into the complete translated build. The build includes the fully audited script, English word wrapping, and horizontal presentation. It includes localized menus and gallery graphics, a readable medium text size, and the macOS/CrossOver fullscreen fix.</p>
+          <p>The patch includes the complete English script, menus and gallery graphics. The text runs horizontally in the medium font size. Lines wrap between words. On macOS with CrossOver, it also fixes fullscreen mode.</p>
+          <h2>Install or update</h2>
           <ol class="tool-steps">
-            <li>Download and extract the archive, whether this is a fresh install or an update.</li>
-            <li>Run <code>Install Albatross English Patch.command</code> on macOS or the <code>.bat</code> launcher on Windows.</li>
-            <li>Drag the folder containing <code>信天翁航海録.exe</code> into the prompt. Launch the game normally when it finishes.</li>
+            <li>Download the patch and extract the archive.</li>
+            <li>Run the launcher for your system.
+              <dl class="launchers">
+                <dt>macOS</dt><dd><code>Install Albatross English Patch.command</code></dd>
+                <dt>Windows</dt><dd><code>Install Albatross English Patch.bat</code></dd>
+              </dl>
+            </li>
+            <li>At the prompt, drag the folder that contains <code>信天翁航海録.exe</code> into the terminal. Press Return.</li>
+            <li>When the installer shows <code>Finished</code>, start the game as usual.</li>
           </ol>
-          <div class="tool-actions">
-            <a class="primary-action" href="https://github.com/JWKNT/albatross-koukairoku/releases/download/albatross-english-patcher-v1.1.2/albatross-complete-patcher-v1.1.2.zip">Download patch</a>
-            <a href="https://github.com/JWKNT/albatross-koukairoku/releases/tag/albatross-english-patcher-v1.1.2">Release notes</a>
-          </div>
           <details class="tool-details">
             <summary>Verification and rollback</summary>
-            <p>The installer verifies the Japanese source and every rebuilt file before changing the game. Run it with <code>--verify</code> to check an installation or <code>--restore</code> to return to the original Japanese files and text preferences.</p>
+            <p>The installer checks the Japanese source and each rebuilt file before it changes the game. Run it with <code>--verify</code> to check an installation. Use <code>--restore</code> to restore the original Japanese files and text preferences.</p>
             <p class="tool-hash"><span>SHA-256</span> <code>bcfd7dd8572f2413dac3dc9e653c864caf6d15c940a69325cac15b5c659265ce</code></p>
           </details>
         </article>
-      </section>
 
-      <aside class="tools-note">
-        <h2>Before installing</h2>
-        <p>Keep your original download or a separate backup. Installation, updates, and restoration preserve save progress. Do not mix modified game files with another translation or mod.</p>
-      </aside>
+        <aside class="tools-note">
+          <h2>Before you install</h2>
+          <p>You need the Japanese Windows release and Python 3.9 or later.</p>
+          <p>Keep your original download or a separate backup. Do not combine this patch with another translation or mod.</p>
+          <p>Installation, updates and restoration preserve your saves.</p>
+        </aside>
+      </section>
     </main>
   </body>
 </html>
