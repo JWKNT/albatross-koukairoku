@@ -142,3 +142,29 @@ body:not(.english-reader-mode) .reader-scene + .reader-scene .script-line:first-
 
 /* Keep spaces at a wrapped line ending inside the paired text column. */
 .search-hit .line-text { white-space: break-spaces; }
+
+/* A wide scene has a speaker margin like a printed script. The English
+   dialogue starts at one measure even when the speaker's name wraps. */
+@container reader (min-width: 63rem) {
+  .english-reader-mode .scene-passage .has-speaker .english {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 1.15rem;
+    align-items: baseline;
+  }
+  .english-reader-mode .scene-passage .speaker {
+    margin: 0;
+    font: 700 .9375rem/1.35 var(--display);
+    text-align: end;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .english-reader-mode .scene-passage .has-speaker + .has-speaker {
+    margin-top: 0;
+    padding-top: .85rem;
+    border-top: 1px solid var(--line);
+  }
+  .english-reader-mode .scene-passage .has-speaker:has(+ .has-speaker) {
+    margin-bottom: .85rem;
+  }
+}
