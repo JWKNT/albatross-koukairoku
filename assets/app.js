@@ -379,7 +379,7 @@
         for (const line of chapter.lines) {
           if (!matches(line, terms)) continue;
           totalMatches += 1;
-          if (shownResults < MAX_RESULTS) {
+          if (!terms.length || shownResults < MAX_RESULTS) {
             // Keep the illustration with its passage when switching reading modes.
             // Search results remain a flat list of independent matches.
             if (line.bg) {

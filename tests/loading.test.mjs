@@ -85,3 +85,18 @@ test('a successful empty search restores its normal message after a load failure
   assert.equal(h.parts.h2.textContent, 'No matching lines');
   assert.equal(h.parts.p.textContent, 'Try a broader search or another chapter.');
 });
+
+test('the 500-result limit never cuts off the end of a long chapter', async () => {
+  const h = renderHarness();
+  const lines = Array.from({ length: 648 }, (_, index) => ({ id: `a-${index + 1}`, en: 'Text' }));
+  const full = h.render();
+  h.requests.get('a').resolve({ slug: 'a', lines });
+  await full;
+  assert.deepEqual(h.elements.scriptLines.children, lines);
+  h.state.query = 'text';
+  const search = h.render();
+  h.requests.get('a').resolve({ slug: 'a', lines });
+  await search;
+  assert.deepEqual(h.elements.scriptLines.children, lines.slice(0, 500));
+  assert.equal(h.elements.resultStatus.textContent, 'Showing first 500 of 648');
+});
