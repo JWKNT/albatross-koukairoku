@@ -9,7 +9,7 @@ test("page exposes the minimal route-aware reader controls", async () => {
   const html = await read("index.html");
   assert.match(html, /Albatross Koukairoku Script Reader/);
   assert.match(html, /href="https:\/\/jehlp\.net\/site-theme\/v2\/base\.css\?v=20261009-reading-folio"/);
-  assert.match(html, /href="https:\/\/jehlp\.net\/site-theme\/v2\/reader\.css\?v=20261129-plain-readers"/);
+  assert.match(html, /href="https:\/\/jehlp\.net\/site-theme\/v2\/reader\.css\?v=20261225-reader"/);
   assert.match(html, /src="https:\/\/jehlp\.net\/site-theme\/v2\/theme\.js\?v=20260930-header-home"/);
   assert.match(html, /id="route-select"/);
   assert.match(html, /id="route-select"[^>]*data-ui-select/);
@@ -181,7 +181,7 @@ test("mastheads identify the project without duplicate or current-page links", a
     const html = await read(page);
     const header = html.match(/<header class="site-header[^>]*>[\s\S]*?<\/header>/)?.[0];
     assert.ok(header, page);
-    assert.match(header, /<span class="site-title">[^<]+<\/span>/);
+    assert.match(header, page === "index.html" ? /<h1 class="site-title">[^<]+<\/h1>/ : /<span class="site-title">[^<]+<\/span>/);
     assert.doesNotMatch(header, /<a[^>]*class="site-title"/);
     assert.doesNotMatch(header, /aria-current="page"/);
     assert.match(header, /class="site-home"/);

@@ -1,4 +1,4 @@
-.reader-controls { grid-template-columns: minmax(200px, .6fr) minmax(320px, 1fr) auto minmax(220px, 1fr) auto; }
+.reader-controls { grid-template-columns: minmax(190px, .65fr) minmax(230px, 1fr) auto minmax(170px, 1fr) auto; }
 .route-control { display: grid; gap: 6px; min-width: 0; }
 .reader-controls select { width: 100%; min-height: var(--control-size, 2.25rem); padding: 4px 24px 4px 8px; border: 1px solid var(--line-strong); background-color: var(--paper); color: var(--ink); font: var(--text-ui, .875rem)/1.4 var(--ui, var(--serif)); }
 .choice-line { background: var(--surface-blue); }
@@ -9,20 +9,22 @@
 .english-reader-mode .reader-background img { aspect-ratio: 4 / 3; object-fit: contain; }
 .end-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
 
-@media (max-width: 1100px) {
-  .reader-controls { grid-template-columns: minmax(200px, .6fr) minmax(320px, 1fr) auto; }
+/* The chapter menu starts after the voyage picker. On smaller screens, align
+   it with the whole row to keep the final voyage visible without panning. */
+@container reader (38rem < width <= 66rem) {
+  .reader-controls { grid-template-columns: minmax(13rem, auto) minmax(0, 1fr) auto; }
   .route-control { grid-column: 1; }
-  .chapter-control { grid-column: 2 / -1; }
-  .scope-control { grid-column: 1 / -1; grid-row: 2; }
-  .search-control { grid-column: 1 / span 2; grid-row: 3; }
-  .clear-search { grid-column: 3; grid-row: 3; align-self: end; }
+  .chapter-control { grid-column: 2 / -1; position: relative; }
+  .chapter-picker { position: static; }
+  .chapter-control .chapter-menu { left: auto; right: 0; max-width: 100cqw; }
+  .scope-control { grid-column: 1; grid-row: 2; }
+  .search-control { grid-column: 2; grid-row: 2; }
+  .clear-search { grid-column: 3; grid-row: 2; }
 }
 
-@media (max-width: 650px) {
+@container reader (max-width: 38rem) {
   .reader-controls { grid-template-columns: minmax(0, 1fr) auto; }
-  .route-control { grid-column: 1 / -1; }
-  .chapter-control { grid-column: 1 / -1; }
-  .scope-control { grid-column: 1 / -1; grid-row: auto; }
+  .route-control, .chapter-control, .scope-control { grid-column: 1 / -1; grid-row: auto; }
   .search-control { grid-column: 1; grid-row: auto; }
   .clear-search { grid-column: 2; grid-row: auto; }
 }
