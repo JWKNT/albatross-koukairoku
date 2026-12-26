@@ -273,6 +273,11 @@
       heading.textContent = route.label;
       group.append(heading);
 
+      const stops = document.createElement("div");
+      stops.className = "voyage-chapters";
+      group.append(stops);
+      const endings = document.createElement("div");
+      endings.className = "voyage-endings";
       for (const slug of route.chapters) {
         const meta = chapterMeta(slug);
         const option = document.createElement("button");
@@ -281,13 +286,17 @@
         option.dataset.slug = slug;
         option.setAttribute("role", "option");
         option.setAttribute("aria-selected", "false");
-        option.textContent = chapterLabel(meta);
+        const label = chapterLabel(meta);
+        const numbered = /^Chapter (\d+)$/.exec(label);
+        option.setAttribute("aria-label", `${route.label}, ${label}`);
+        option.textContent = numbered?.[1] ?? label;
         option.addEventListener("click", () => {
           closeChapterMenu({ restoreFocus: true });
           selectChapter(slug);
         });
-        group.append(option);
+        (numbered ? stops : endings).append(option);
       }
+      if (endings.childElementCount) group.append(endings);
       fragment.append(group);
     }
     elements.chapterMenuOptions.append(fragment);

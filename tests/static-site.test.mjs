@@ -9,7 +9,7 @@ test("page exposes the minimal route-aware reader controls", async () => {
   const html = await read("index.html");
   assert.match(html, /Albatross Koukairoku Script Reader/);
   assert.match(html, /href="https:\/\/jehlp\.net\/site-theme\/v2\/base\.css\?v=20261009-reading-folio"/);
-  assert.match(html, /href="https:\/\/jehlp\.net\/site-theme\/v2\/reader\.css\?v=20261225-reader"/);
+  assert.match(html, /href="https:\/\/jehlp\.net\/site-theme\/v2\/reader\.css\?v=4d8e5c7"/);
   assert.match(html, /src="https:\/\/jehlp\.net\/site-theme\/v2\/theme\.js\?v=20260930-header-home"/);
   assert.match(html, /id="route-select"/);
   assert.match(html, /id="route-select"[^>]*data-ui-select/);
@@ -34,7 +34,12 @@ test("chapter controls omit display-only identifiers without changing chapter da
     assert.doesNotMatch(chapterLabel(meta), /^\d{4}\b/);
     assert.ok(chapterLabel(meta).length > 0);
   }
-  assert.match(script, /option\.textContent = chapterLabel\(meta\)/);
+  assert.match(script, /option\.textContent = numbered\?\.\[1\] \?\? label/);
+  assert.match(script, /option\.setAttribute\("aria-label", `\$\{route.label\}, \$\{label\}`\)/);
+  for (const route of index.routes) {
+    const labels = route.chapters.map(slug => chapterLabel(index.chapters.find(meta => meta.slug === slug)));
+    assert.deepEqual(labels, [...labels.filter(label => /^Chapter \d+$/.test(label)), ...labels.filter(label => label.startsWith("Ending · "))]);
+  }
   assert.match(script, /elements\.chapterValue\.textContent = chapterLabel\(meta\)/);
   assert.match(script, /option\.dataset\.slug = slug/);
   assert.match(script, /url\.searchParams\.set\("chapter", state\.chapter\)/);
