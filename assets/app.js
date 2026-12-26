@@ -371,6 +371,7 @@
       const chapters = await Promise.all(chapterSlugs.map(loadChapter));
       if (token !== state.searchToken) return;
       const results = [];
+      let passage;
       let shownResults = 0;
       let totalMatches = 0;
       for (const chapter of chapters) {
@@ -379,8 +380,23 @@
           if (!matches(line, terms)) continue;
           totalMatches += 1;
           if (shownResults < MAX_RESULTS) {
-            if (line.bg) results.push(makeBackgroundFigure(line.bg, line.id));
-            results.push(makeLineArticle(line, chapterInfo, terms, chapterSlugs.length > 1));
+            // Keep the illustration with its passage when switching reading modes.
+            // Search results remain a flat list of independent matches.
+            if (line.bg) {
+              const figure = makeBackgroundFigure(line.bg, line.id);
+              if (terms.length) results.push(figure);
+              else {
+                const scene = document.createElement("div");
+                scene.className = "reader-scene";
+                passage = document.createElement("div");
+                passage.className = "scene-passage";
+                scene.append(figure, passage);
+                results.push(scene);
+              }
+            }
+            const article = makeLineArticle(line, chapterInfo, terms, chapterSlugs.length > 1);
+            if (passage) passage.append(article);
+            else results.push(article);
             shownResults += 1;
           }
         }
