@@ -118,7 +118,10 @@
   function fragmentTarget() {
     if (!window.location.hash) return null;
     try {
-      return document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+      const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+      // A line fetched after navigation may never acquire the native :target style.
+      if (target?.classList?.contains("script-line")) target.classList.add("linked-line");
+      return target;
     } catch {
       // A malformed percent escape is an unknown address, not a loading failure.
       return null;
@@ -313,7 +316,20 @@
     window.JehlpUI?.enhance(elements.routeSelect);
   }
 
-  function makeLineArticle(line, meta, terms, includeChapter) {
+  function makeChapterDivider(meta, count, shown) {
+    const divider = document.createElement("div");
+    divider.className = "chapter-divider";
+    const title = document.createElement("h3");
+    title.textContent = meta.title;
+    const detail = document.createElement("span");
+    detail.textContent = shown < count
+      ? `${number.format(shown)} of ${number.format(count)} matches`
+      : `${number.format(count)} ${count === 1 ? "match" : "matches"}`;
+    divider.append(title, detail);
+    return divider;
+  }
+
+  function makeLineArticle(line, meta, terms) {
     const article = elements.lineTemplate.content.firstElementChild.cloneNode(true);
     const anchorId = `line-${line.id.replace(":", "-")}`;
     article.id = anchorId;
@@ -322,7 +338,8 @@
 
     const lineNumber = article.querySelector(".line-number");
     lineNumber.href = `?chapter=${encodeURIComponent(meta.slug)}#${anchorId}`;
-    lineNumber.textContent = includeChapter ? `${meta.slug} · ${line.i}` : String(line.i);
+    lineNumber.textContent = String(line.i);
+    article.classList.toggle("search-hit", terms.length > 0);
     lineNumber.setAttribute("aria-label", `Link to ${line.id}`);
 
     const japanese = article.querySelector(".japanese");
@@ -358,10 +375,15 @@
     const routePosition = route.chapters.indexOf(state.chapter) + 1;
     elements.resultStatus.hidden = false;
     elements.resultStatus.textContent = "Loading script…";
-    elements.chapterTitle.textContent = meta.title;
-    elements.chapterProgress.textContent = `Chapter ${routePosition} of ${route.chapters.length} · ${number.format(meta.lineCount)} translated lines`;
-
     const terms = queryTerms();
+    const grouped = terms.length > 0 && state.scope !== "chapter";
+    if (grouped) {
+      elements.chapterTitle.textContent = state.scope === "route" ? route.label : "All voyages";
+      elements.chapterProgress.textContent = "";
+    } else {
+      elements.chapterTitle.textContent = meta.title;
+      elements.chapterProgress.textContent = `Chapter ${routePosition} of ${route.chapters.length} · ${number.format(meta.lineCount)} translated lines`;
+    }
     let chapterSlugs;
     if (!terms.length || state.scope === "chapter") chapterSlugs = [state.chapter];
     else if (state.scope === "route") chapterSlugs = route.chapters;
@@ -376,12 +398,15 @@
       let totalMatches = 0;
       for (const chapter of chapters) {
         const chapterInfo = chapterMeta(chapter.slug);
-        for (const line of chapter.lines) {
-          if (!matches(line, terms)) continue;
-          totalMatches += 1;
+        const lines = terms.length ? chapter.lines.filter(line => matches(line, terms)) : chapter.lines;
+        totalMatches += lines.length;
+        if (grouped && lines.length && shownResults < MAX_RESULTS) {
+          results.push(makeChapterDivider(chapterInfo, lines.length, Math.min(lines.length, MAX_RESULTS - shownResults)));
+        }
+        for (const line of lines) {
           if (!terms.length || shownResults < MAX_RESULTS) {
             // Keep the illustration with its passage when switching reading modes.
-            // Search results remain a flat list of independent matches.
+            // Search hits stay separate from the continuous scene layout.
             if (line.bg) {
               const figure = makeBackgroundFigure(line.bg, line.id);
               if (terms.length) results.push(figure);
@@ -394,7 +419,7 @@
                 results.push(scene);
               }
             }
-            const article = makeLineArticle(line, chapterInfo, terms, chapterSlugs.length > 1);
+            const article = makeLineArticle(line, chapterInfo, terms);
             if (passage) passage.append(article);
             else results.push(article);
             shownResults += 1;
@@ -431,6 +456,10 @@
   }
 
   function bindEvents() {
+    window.addEventListener("hashchange", () => {
+      elements.scriptLines.querySelector(".linked-line")?.classList.remove("linked-line");
+      fragmentTarget();
+    });
     elements.parallelMode.addEventListener("click", () => {
       state.mode = "parallel";
       updateReadingMode();

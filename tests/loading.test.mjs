@@ -55,6 +55,7 @@ function renderHarness() {
     chapterMeta: (id = state.chapter) => meta(id), routeMeta: () => ({ chapters: ['a', 'b'] }),
     queryTerms: () => state.query ? [state.query] : [], matches: () => true,
     loadChapter: id => { const r = deferred(); requests.set(id, r); return r.promise; },
+    makeChapterDivider: (meta, count, shown) => ({ title: meta.title, count, shown }),
     makeLineArticle: line => line, makeBackgroundFigure: () => null,
     updateChapterControls() {}, updateUrl() {}, schedulePortraitUpdate() {}, fragmentTarget: () => null,
     window: { location: { hash: '' } }, console: { error() {} },
@@ -99,4 +100,22 @@ test('the 500-result limit never cuts off the end of a long chapter', async () =
   await search;
   assert.deepEqual(h.elements.scriptLines.children, lines.slice(0, 500));
   assert.equal(h.elements.resultStatus.textContent, 'Showing first 500 of 648');
+});
+
+test('a voyage search labels only chapters with visible hits and counts the truncated group', async () => {
+  const h = renderHarness();
+  h.state.scope = 'all';
+  h.state.query = 'text';
+  const render = h.render();
+  const a = { id: 'a-1' };
+  const b = Array.from({ length: 503 }, (_, i) => ({ id: 'b-' + (i + 1) }));
+  h.requests.get('a').resolve({ slug: 'a', lines: [a] });
+  h.requests.get('b').resolve({ slug: 'b', lines: b });
+  await render;
+  assert.deepEqual(h.elements.scriptLines.children, [
+    { title: 'a', count: 1, shown: 1 }, a,
+    { title: 'b', count: 503, shown: 499 }, ...b.slice(0, 499),
+  ]);
+  assert.equal(h.elements.chapterTitle.textContent, 'All voyages');
+  assert.equal(h.elements.resultStatus.textContent, 'Showing first 500 of 504');
 });
